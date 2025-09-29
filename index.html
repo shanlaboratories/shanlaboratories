@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHAN laboratory - </title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 10px;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .app-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            border: 3px solid white;
+        }
+        
+        .app-name {
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .auth-form {
+            width: 100%;
+            max-width: 350px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .auth-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .auth-button:hover {
+            background-color: #45a049;
+        }
+        
+        .toggle-auth {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .toggle-auth span {
+            color: #FFD700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        /* Main App Styles */
+        .main-app {
+            display: none;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .menu-icon {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .page-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .advice-btn {
+            background-color: white;
+            color: #4CAF50;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* Side Menu Styles */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: left 0.3s;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .side-menu.active {
+            left: 0;
+        }
+        
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .close-menu {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .menu-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        
+        .menu-item i {
+            margin-right: 15px;
+            font-size: 20px;
+            color: #4CAF50;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 999;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        /* Contact Page Styles */
+        .contact-page, .about-page, .medicine-advice-page, .medicine-details-page, .payment-page, .profile-page, .notification-page, .review-page, .chat-page {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            font-size: 24px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        
+        .contact-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .contact-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .contact-option:hover {
+            background-color: #f9f9f9;
+            transform: translateY(-2px);
+        }
+        
+        .contact-logo {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            border-radius: 50%;
+        }
+        
+        .contact-info h3 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .contact-info p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* Home Page Styles */
+        .home-page {
+            padding-bottom: 70px;
+        }
+        
+        .slider-container {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .slider {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+        
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+        
+        .categories {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .category-item {
+            background-color: #f0f0f0;
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-item:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .category-item.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .medicines-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .medicine-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        
+        .medicine-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .medicine-image {
+            width: 150%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .medicine-info {
+            padding: 15px;
+        }
+        
+        .medicine-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .medicine-price {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        /* Medicine Details Styles */
+        .medicine-details-image {
+            width: 150%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .medicine-details-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .medicine-details-price {
+            font-size: 18px;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .medicine-details-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            margin: 0 5px;
+        }
+        
+        .btn-cancel {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-review {
+            background-color: #FFC107;
+            color: black;
+        }
+        
+        .btn-buy {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        /* Order Form Styles */
+        .order-form {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            background-color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            border: 1px solid #ddd;
+            margin: 0 50px;
+            font-size: 18px;
+        }
+        
+        .total-price {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 15px 0;
+        }
+        
+        /* Payment Options */
+        .payment-options {
+    margin: 15px 0 15px 0;
+    padding: 15px 0;
+}
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 55px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        
+        .payment-logo {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            border-radius: 5px;
+        }
+        
+        .payment-info {
+            flex: 1;
+        }
+        
+        .payment-number {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .copy-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .payment-form {
+            margin-top: 15px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .nav-item.active {
+            color: #4CAF50;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        /* Notification, Review, Chat, Profile Styles */
+        .notification-item, .review-item, .chat-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .notification-title, .review-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .notification-date, .review-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .chat-container {
+            height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+        
+        .message.sent {
+            background-color: #4CAF50;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.received {
+            background-color: #f0f0f0;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #eee;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            margin-right: 15px;
+        }
+        
+        .send-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .profile-info {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        
+        .profile-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .profile-email {
+            color: #666;
+        }
+        
+        .info-item {
+            margin-bottom: 15px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .logout-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Signup Page -->
+    <div class="login-container" id="loginPage">
+        <img src="https://i.pravatar.cc/150" alt="App Logo" class="app-logo" id="appLogo">
+        <h1 class="app-name">SHAN LABORATORIES</h1>
+        
+        <div class="auth-form">
+            <div id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">ইমেইল</label>
+                    <input type="email" id="loginEmail" placeholder="আপনার ইমেইল দিন">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">পাসওয়ার্ড</label>
+                    <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড দিন">
+                </div>
+                <button class="auth-button" id="loginBtn">লগ ইন</button>
+                <div class="toggle-auth">
+                    অ্যাকাউন্ট নেই? <span id="showSignup">সাইন আপ করুন</span>
+                </div>
+            </div>
+            
+            <div id="signupForm" style="display: none;">
+                <div class="form-group">
+                    <label for="signupName">নাম</label>
+                    <input type="text" id="signupName" placeholder="আপনার নাম দিন">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">ইমেইল</label>
+                    <input type="email" id="signupEmail" placeholder="আপনার ইমেইল দিন">
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">পাসওয়ার্ড</label>
+                    <input type="password" id="signupPassword" placeholder="পাসওয়ার্ড তৈরি করুন">
+                </div>
+                <div class="form-group">
+                    <label for="signupPhone">মোবাইল নম্বর</label>
+                    <input type="tel" id="signupPhone" placeholder="আপনার মোবাইল নম্বর দিন">
+                </div>
+                <button class="auth-button" id="signupBtn">সাইন আপ</button>
+                <div class="toggle-auth">
+                    ইতিমধ্যে অ্যাকাউন্ট আছে? <span id="showLogin">লগ ইন করুন</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div class="main-app" id="mainApp">
+        <!-- Header -->
+        <div class="header">
+            <div class="menu-icon" id="menuToggle">☰</div>
+            <div class="page-title" id="pageTitle">হোম</div>
+            <button class="advice-btn" id="adviceBtn">চিকিৎসা পরামর্শ</button>
+        </div>
+        
+        <!-- Side Menu -->
+        <div class="side-menu" id="sideMenu">
+            <div class="menu-header">
+                <h3>মেনু</h3>
+                <div class="close-menu" id="closeMenu">×</div>
+            </div>
+            <div class="menu-item" id="contactMenuItem">
+                <i>📞</i> যোগাযোগ
+            </div>
+            <div class="menu-item" id="aboutMenuItem">
+                <i>ℹ️</i> অ্যাপস সম্পর্কে
+            </div>
+            <div class="menu-item" id="logoutMenuItem">
+                <i>🚪</i> লগ আউট
+            </div>
+        </div>
+        
+        <!-- Overlay for side menu -->
+        <div class="overlay" id="overlay"></div>
+        
+        <!-- Pages -->
+        <div class="home-page" id="homePage">
+            <!-- Slider -->
+            <div class="slider-container">
+                <div class="slider" id="slider">
+                    <!-- Slides will be added dynamically -->
+                </div>
+            </div>
+            
+            <!-- Search -->
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchBox" placeholder="মেডিসিন খুঁজুন...">
+            </div>
+            
+            <!-- Categories -->
+            <div class="categories">
+                <h3 class="section-title">ক্যাটাগরি</h3>
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Categories will be added dynamically -->
+                </div>
+            </div>
+            
+            <!-- Medicines -->
+            <div class="medicines">
+                <h3 class="section-title">সকল মেডিসিন</h3>
+                <div class="medicines-grid" id="medicinesGrid">
+                    <!-- Medicines will be added dynamically -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Page -->
+        <div class="contact-page" id="contactPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromContact">←</div>
+                <h2>যোগাযোগ</h2>
+            </div>
+            <div class="contact-options" id="contactOptions">
+                <!-- Contact options will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- About Page -->
+        <div class="about-page" id="aboutPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromAbout">←</div>
+                <h2>অ্যাপস সম্পর্কে</h2>
+            </div>
+            <div id="aboutContent">
+                <!-- About content will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Medicine Advice Page -->
+        <div class="medicine-advice-page" id="medicineAdvicePage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromAdvice">←</div>
+                <h2>চিকিৎসা পরামর্শ</h2>
+            </div>
+            <div id="adviceContent">
+                <!-- Advice content will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Medicine Details Page -->
+        <div class="medicine-details-page" id="medicineDetailsPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromDetails">←</div>
+                <h2>মেডিসিন বিবরণ</h2>
+            </div>
+            <div id="medicineDetailsContent">
+                <!-- Medicine details will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Payment Page -->
+        <div class="payment-page" id="paymentPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromPayment">←</div>
+                <h2>পেমেন্ট</h2>
+            </div>
+            <div id="paymentContent">
+                <!-- Payment content will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Profile Page -->
+        <div class="profile-page" id="profilePage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromProfile">←</div>
+                <h2>প্রোফাইল</h2>
+            </div>
+            <div id="profileContent">
+                <!-- Profile content will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Notification Page -->
+        <div class="notification-page" id="notificationPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromNotification">←</div>
+                <h2>নোটিফিকেশন</h2>
+            </div>
+            <div id="notificationContent">
+                <!-- Notifications will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Review Page -->
+        <div class="review-page" id="reviewPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromReview">←</div>
+                <h2>রিভিউ</h2>
+            </div>
+            <div id="reviewContent">
+                <!-- Reviews will be added dynamically -->
+            </div>
+        </div>
+        
+        <!-- Chat Page -->
+        <div class="chat-page" id="chatPage">
+            <div class="page-header">
+                <div class="back-btn" id="backFromChat">←</div>
+                <h2>চ্যাট</h2>
+            </div>
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Chat messages will be added dynamically -->
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="মেসেজ লিখুন...">
+                    <button class="send-btn" id="sendMessage">➤</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" id="navHome">
+                <div class="nav-icon">🏠</div>
+                <div>হোম</div>
+            </div>
+            <div class="nav-item" id="navNotification">
+                <div class="nav-icon">🔔</div>
+                <div>নোটিফিকেশন</div>
+            </div>
+            <div class="nav-item" id="navReview">
+                <div class="nav-icon">⭐</div>
+                <div>রিভিউ</div>
+            </div>
+            <div class="nav-item" id="navChat">
+                <div class="nav-icon">💬</div>
+                <div>চ্যাট</div>
+            </div>
+            <div class="nav-item" id="navProfile">
+                <div class="nav-icon">👤</div>
+                <div>প্রোফাইল</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyD9F2gm5maYEPfnwbSVbvwxI2-zdD_RKN4",
+  authDomain: "my-medicine-cf7f0.firebaseapp.com",
+  projectId: "my-medicine-cf7f0",
+  storageBucket: "my-medicine-cf7f0.firebasestorage.app",
+  messagingSenderId: "308065791653",
+  appId: "1:308065791653:web:5367aaebd036649fb8274c",
+  measurementId: "G-LLH66Q51DB"
+};
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const mainApp = document.getElementById('mainApp');
+        const appLogo = document.getElementById('appLogo');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const showSignup = document.getElementById('showSignup');
+        const showLogin = document.getElementById('showLogin');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const menuToggle = document.getElementById('menuToggle');
+        const sideMenu = document.getElementById('sideMenu');
+        const closeMenu = document.getElementById('closeMenu');
+        const overlay = document.getElementById('overlay');
+        const contactMenuItem = document.getElementById('contactMenuItem');
+        const aboutMenuItem = document.getElementById('aboutMenuItem');
+        const logoutMenuItem = document.getElementById('logoutMenuItem');
+        const adviceBtn = document.getElementById('adviceBtn');
+        const pageTitle = document.getElementById('pageTitle');
+        const homePage = document.getElementById('homePage');
+        const contactPage = document.getElementById('contactPage');
+        const aboutPage = document.getElementById('aboutPage');
+        const medicineAdvicePage = document.getElementById('medicineAdvicePage');
+        const medicineDetailsPage = document.getElementById('medicineDetailsPage');
+        const paymentPage = document.getElementById('paymentPage');
+        const profilePage = document.getElementById('profilePage');
+        const notificationPage = document.getElementById('notificationPage');
+        const reviewPage = document.getElementById('reviewPage');
+        const chatPage = document.getElementById('chatPage');
+        const backFromContact = document.getElementById('backFromContact');
+        const backFromAbout = document.getElementById('backFromAbout');
+        const backFromAdvice = document.getElementById('backFromAdvice');
+        const backFromDetails = document.getElementById('backFromDetails');
+        const backFromPayment = document.getElementById('backFromPayment');
+        const backFromProfile = document.getElementById('backFromProfile');
+        const backFromNotification = document.getElementById('backFromNotification');
+        const backFromReview = document.getElementById('backFromReview');
+        const backFromChat = document.getElementById('backFromChat');
+        const navHome = document.getElementById('navHome');
+        const navNotification = document.getElementById('navNotification');
+        const navReview = document.getElementById('navReview');
+        const navChat = document.getElementById('navChat');
+        const navProfile = document.getElementById('navProfile');
+        const slider = document.getElementById('slider');
+        const categoriesGrid = document.getElementById('categoriesGrid');
+        const medicinesGrid = document.getElementById('medicinesGrid');
+        const contactOptions = document.getElementById('contactOptions');
+        const aboutContent = document.getElementById('aboutContent');
+        const adviceContent = document.getElementById('adviceContent');
+        const medicineDetailsContent = document.getElementById('medicineDetailsContent');
+        const paymentContent = document.getElementById('paymentContent');
+        const profileContent = document.getElementById('profileContent');
+        const notificationContent = document.getElementById('notificationContent');
+        const reviewContent = document.getElementById('reviewContent');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessage = document.getElementById('sendMessage');
+        const searchBox = document.getElementById('searchBox');
+        
+        // App Data
+        let currentUser = null;
+        let medicines = [];
+        let categories = [];
+        let selectedMedicine = null;
+        let cartQuantity = 1;
+        let selectedPaymentMethod = null;
+        
+        // Contact Information
+        const contactInfo = {
+            facebook: {
+                name: "ফেসবুক",
+                logo: "https://i.postimg.cc/Jn1cFqs0/image-search-1755287895765.png",
+                link: "https://www.facebook.com/share/19BLGoyjZz/",
+                number: ""
+            },
+            whatsapp: {
+                name: "হোয়াটসঅ্যাপ",
+                logo: "https://i.postimg.cc/pXgQvxmg/image-search-1755322514875.png",
+                link: "https://wa.me/message/YOOHCJVN5XF6D1",
+                number: "+8550968416203"
+            },
+            telegram: {
+                name: "টেলিগ্রাম",
+                logo: "https://i.postimg.cc/BbLXzyyT/image-search-1755322598573.png",
+                link: "https://t.me/openlink105",
+                number: "+8550968416203"
+            },
+            imo: {
+                name: "ইমো",
+                logo: "https://i.postimg.cc/s2J55hTr/image-search-1755322875044.webp",
+                link: "https://imo.onelink.me/1MBm?pid=QR_code&af_dp=imo%3A%2F%2Fprofile.user%2FAAAAAAAAAAAAAAAAAAAAABSIeriVBmFoYII9t869zDefhFAleRfedq-zkrSASX6H%2Fscene_qr_code/qr_code_link",
+                number: "01823104540"
+            },
+            email: {
+                name: "ইমেইল",
+                logo: "https://i.postimg.cc/LXCfbMdQ/image-search-1755322903011.png",
+                link: "mailto:joy.khan.104540@gmail.com",
+                number: "joy.khan.104540@gmail.com"
+            }
+        };
+        
+        // Payment Information
+        const paymentInfo = {
+            bkash: {
+                name: "বিকাশ",
+                logo: "https://i.postimg.cc/QddFvybR/image-search-1755057918476.webp",
+                number: "01752080916"
+            },
+            nagad: {
+                name: "নগদ",
+                logo: "https://i.postimg.cc/Y0xSs6mr/image-search-1755057942822.png",
+                number: "01823104540"
+            },
+            rocket: {
+                name: "রকেট",
+                logo: "https://i.postimg.cc/fRyb80Ws/image-search-1755058044173-1.jpg",
+                number: "01823104540"
+            }
+        };
+        
+        // Initialize App
+        function initApp() {
+            // Check auth state
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    showMainApp();
+                    loadAppData();
+                } else {
+                    showLoginPage();
+                }
+            });
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Load app logo from admin settings
+            loadAppLogo();
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Auth toggles
+            showSignup.addEventListener('click', () => {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+            });
+            
+            showLogin.addEventListener('click', () => {
+                signupForm.style.display = 'none';
+                loginForm.style.display = 'block';
+            });
+            
+            // Auth buttons
+            loginBtn.addEventListener('click', handleLogin);
+            signupBtn.addEventListener('click', handleSignup);
+            
+            // Menu
+            menuToggle.addEventListener('click', openMenu);
+            closeMenu.addEventListener('click', closeMenuFunc);
+            overlay.addEventListener('click', closeMenuFunc);
+            
+            // Menu items
+            contactMenuItem.addEventListener('click', () => {
+                showPage('contactPage');
+                closeMenuFunc();
+            });
+            
+            aboutMenuItem.addEventListener('click', () => {
+                showPage('aboutPage');
+                closeMenuFunc();
+            });
+            
+            logoutMenuItem.addEventListener('click', handleLogout);
+            
+            // Advice button
+            adviceBtn.addEventListener('click', () => {
+                showPage('medicineAdvicePage');
+            });
+            
+            // Back buttons
+            backFromContact.addEventListener('click', () => showPage('homePage'));
+            backFromAbout.addEventListener('click', () => showPage('homePage'));
+            backFromAdvice.addEventListener('click', () => showPage('homePage'));
+            backFromDetails.addEventListener('click', () => showPage('homePage'));
+            backFromPayment.addEventListener('click', () => showPage('homePage'));
+            backFromProfile.addEventListener('click', () => showPage('homePage'));
+            backFromNotification.addEventListener('click', () => showPage('homePage'));
+            backFromReview.addEventListener('click', () => showPage('homePage'));
+            backFromChat.addEventListener('click', () => showPage('homePage'));
+            
+            // Bottom navigation
+            navHome.addEventListener('click', () => showPage('homePage'));
+            navNotification.addEventListener('click', () => showPage('notificationPage'));
+            navReview.addEventListener('click', () => showPage('reviewPage'));
+            navChat.addEventListener('click', () => showPage('chatPage'));
+            navProfile.addEventListener('click', () => showPage('profilePage'));
+            
+            // Chat
+            sendMessage.addEventListener('click', sendChatMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+            
+            // Search
+            searchBox.addEventListener('input', filterMedicines);
+        }
+        
+        // Auth functions
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('দয়া করে ইমেইল এবং পাসওয়ার্ড দিন');
+                return;
+            }
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Signed in
+                    currentUser = userCredential.user;
+                    showMainApp();
+                    loadAppData();
+                })
+                .catch((error) => {
+                    alert('লগইন ব্যর্থ: ' + error.message);
+                });
+        }
+        
+        function handleSignup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const phone = document.getElementById('signupPhone').value;
+            
+            if (!name || !email || !password || !phone) {
+                alert('দয়া করে সকল তথ্য পূরণ করুন');
+                return;
+            }
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Signed up
+                    currentUser = userCredential.user;
+                    
+                    // Save user data to Firestore
+                    return db.collection('users').doc(currentUser.uid).set({
+                        name: name,
+                        email: email,
+                        phone: phone,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                })
+                .then(() => {
+                    showMainApp();
+                    loadAppData();
+                })
+                .catch((error) => {
+                    alert('সাইন আপ ব্যর্থ: ' + error.message);
+                });
+        }
+        
+        function handleLogout() {
+            auth.signOut()
+                .then(() => {
+                    currentUser = null;
+                    showLoginPage();
+                })
+                .catch((error) => {
+                    alert('লগ আউট ব্যর্থ: ' + error.message);
+                });
+        }
+        
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = [
+                homePage, contactPage, aboutPage, medicineAdvicePage, 
+                medicineDetailsPage, paymentPage, profilePage, 
+                notificationPage, reviewPage, chatPage
+            ];
+            
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).style.display = 'block';
+            
+            // Update page title
+            const titles = {
+                'homePage': 'হোম',
+                'contactPage': 'যোগাযোগ',
+                'aboutPage': 'অ্যাপস সম্পর্কে',
+                'medicineAdvicePage': 'চিকিৎসা পরামর্শ',
+                'medicineDetailsPage': 'মেডিসিন বিবরণ',
+                'paymentPage': 'পেমেন্ট',
+                'profilePage': 'প্রোফাইল',
+                'notificationPage': 'নোটিফিকেশন',
+                'reviewPage': 'রিভিউ',
+                'chatPage': 'চ্যাট'
+            };
+            
+            pageTitle.textContent = titles[pageId] || 'হোম';
+            
+            // Update bottom nav active state
+            const navItems = [navHome, navNotification, navReview, navChat, navProfile];
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if (pageId === 'homePage') navHome.classList.add('active');
+            else if (pageId === 'notificationPage') navNotification.classList.add('active');
+            else if (pageId === 'reviewPage') navReview.classList.add('active');
+            else if (pageId === 'chatPage') navChat.classList.add('active');
+            else if (pageId === 'profilePage') navProfile.classList.add('active');
+            
+            // Load page-specific content
+            if (pageId === 'contactPage') loadContactPage();
+            else if (pageId === 'aboutPage') loadAboutPage();
+            else if (pageId === 'medicineAdvicePage') loadMedicineAdvicePage();
+            else if (pageId === 'profilePage') loadProfilePage();
+            else if (pageId === 'notificationPage') loadNotificationPage();
+            else if (pageId === 'reviewPage') loadReviewPage();
+            else if (pageId === 'chatPage') loadChatPage();
+        }
+        
+        // Menu functions
+        function openMenu() {
+            sideMenu.classList.add('active');
+            overlay.classList.add('active');
+        }
+        
+        function closeMenuFunc() {
+            sideMenu.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+        
+        // Show/hide pages
+        function showLoginPage() {
+            loginPage.style.display = 'flex';
+            mainApp.style.display = 'none';
+        }
+        
+        function showMainApp() {
+            loginPage.style.display = 'none';
+            mainApp.style.display = 'block';
+            showPage('homePage');
+        }
+        
+        // Load app data
+        function loadAppData() {
+            loadSliderImages();
+            loadCategories();
+            loadMedicines();
+            loadAppLogo();
+        }
+        
+        // Load app logo from admin settings
+        function loadAppLogo() {
+            db.collection('settings').doc('appLogo').get()
+                .then(doc => {
+                    if (doc.exists) {
+                        appLogo.src = doc.data().url || 'https://i.pravatar.cc/150';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading app logo:', error);
+                });
+        }
+        
+        // Load slider images
+        function loadSliderImages() {
+            db.collection('sliderImages').get()
+                .then(snapshot => {
+                    slider.innerHTML = '';
+                    snapshot.forEach(doc => {
+                        const imageUrl = doc.data().url;
+                        if (imageUrl) {
+                            const slide = document.createElement('div');
+                            slide.className = 'slide';
+                            slide.style.backgroundImage = `url(${imageUrl})`;
+                            slider.appendChild(slide);
+                        }
+                    });
+                    
+                    // Start slider animation if there are multiple images
+                    if (snapshot.size > 1) {
+                        startSlider();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading slider images:', error);
+                });
+        }
+        
+        // Start slider animation
+        function startSlider() {
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            
+            setInterval(() => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            }, 3000);
+        }
+        
+        // Load categories
+        function loadCategories() {
+            db.collection('categories').get()
+                .then(snapshot => {
+                    categoriesGrid.innerHTML = '';
+                    categories = [];
+                    
+                    snapshot.forEach(doc => {
+                        const category = doc.data();
+                        category.id = doc.id;
+                        categories.push(category);
+                        
+                        const categoryItem = document.createElement('div');
+                        categoryItem.className = 'category-item';
+                        categoryItem.textContent = category.name;
+                        categoryItem.addEventListener('click', () => {
+                            // Remove active class from all categories
+                            document.querySelectorAll('.category-item').forEach(item => {
+                                item.classList.remove('active');
+                            });
+                            
+                            // Add active class to clicked category
+                            categoryItem.classList.add('active');
+                            
+                            // Filter medicines by category
+                            filterMedicinesByCategory(category.id);
+                        });
+                        
+                        categoriesGrid.appendChild(categoryItem);
+                    });
+                    
+                    // Activate first category by default
+                    if (categories.length > 0) {
+                        categoriesGrid.firstChild.classList.add('active');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading categories:', error);
+                });
+        }
+        
+        // Load medicines
+        function loadMedicines() {
+            db.collection('medicines').get()
+                .then(snapshot => {
+                    medicinesGrid.innerHTML = '';
+                    medicines = [];
+                    
+                    snapshot.forEach(doc => {
+                        const medicine = doc.data();
+                        medicine.id = doc.id;
+                        medicines.push(medicine);
+                        
+                        const medicineCard = document.createElement('div');
+                        medicineCard.className = 'medicine-card';
+                        
+                        medicineCard.innerHTML = `
+                            <img src="${medicine.imageUrl || 'https://via.placeholder.com/150'}" alt="${medicine.name}" class="medicine-image">
+                            <div class="medicine-info">
+                                <div class="medicine-name">${medicine.name}</div>
+                                <div class="medicine-price">৳ ${medicine.price}</div>
+                            </div>
+                        `;
+                        
+                        medicineCard.addEventListener('click', () => {
+                            showMedicineDetails(medicine);
+                        });
+                        
+                        medicinesGrid.appendChild(medicineCard);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading medicines:', error);
+                });
+        }
+        
+        // Filter medicines by category
+        function filterMedicinesByCategory(categoryId) {
+            const filteredMedicines = categoryId === 'all' 
+                ? medicines 
+                : medicines.filter(medicine => medicine.category === categoryId);
+            
+            renderMedicines(filteredMedicines);
+        }
+        
+        // Filter medicines by search
+        function filterMedicines() {
+            const searchTerm = searchBox.value.toLowerCase();
+            const filteredMedicines = medicines.filter(medicine => 
+                medicine.name.toLowerCase().includes(searchTerm) ||
+                (medicine.description && medicine.description.toLowerCase().includes(searchTerm))
+            );
+            
+            renderMedicines(filteredMedicines);
+        }
+        
+        // Render medicines
+        function renderMedicines(medicinesToRender) {
+            medicinesGrid.innerHTML = '';
+            
+            medicinesToRender.forEach(medicine => {
+                const medicineCard = document.createElement('div');
+                medicineCard.className = 'medicine-card';
+                
+                medicineCard.innerHTML = `
+                    <img src="${medicine.imageUrl || 'https://via.placeholder.com/150'}" alt="${medicine.name}" class="medicine-image">
+                    <div class="medicine-info">
+                        <div class="medicine-name">${medicine.name}</div>
+                        <div class="medicine-price">৳ ${medicine.price}</div>
+                    </div>
+                `;
+                
+                medicineCard.addEventListener('click', () => {
+                    showMedicineDetails(medicine);
+                });
+                
+                medicinesGrid.appendChild(medicineCard);
+            });
+        }
+        
+        // Show medicine details
+        function showMedicineDetails(medicine) {
+            selectedMedicine = medicine;
+            
+            medicineDetailsContent.innerHTML = `
+                <img src="${medicine.imageUrl || 'https://via.placeholder.com/150'}" alt="${medicine.name}" class="medicine-details-image">
+                <div class="medicine-details-name">${medicine.name}</div>
+                <div class="medicine-details-price">৳ ${medicine.price}</div>
+                <div class="medicine-details-description">${medicine.description || 'কোন বিবরণ পাওয়া যায়নি'}</div>
+                <div class="action-buttons">
+                    <button class="btn btn-cancel" id="cancelBtn">বাতিল</button>
+                    <button class="btn btn-review" id="reviewBtn">রিভিউ</button>
+                    <button class="btn btn-buy" id="buyBtn">কিনুন</button>
+                </div>
+            `;
+            
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                showPage('homePage');
+            });
+            
+            document.getElementById('reviewBtn').addEventListener('click', () => {
+                // In a real app, this would open a review form
+                alert('রিভিউ ফিচারটি শীঘ্রই আসছে!');
+            });
+            
+            document.getElementById('buyBtn').addEventListener('click', () => {
+                showPaymentPage();
+            });
+            
+            showPage('medicineDetailsPage');
+        }
+        
+        // Show payment page
+        function showPaymentPage() {
+            if (!selectedMedicine) return;
+            
+            paymentContent.innerHTML = `
+                <div class="order-form">
+                    <h3>অর্ডার সমাপ্তি</h3>
+                    <div class="medicine-info">
+                        <div class="medicine-name">${selectedMedicine.name}</div>
+                        <div class="medicine-price">৳ ${selectedMedicine.price}</div>
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" id="decreaseQuantity">-</button>
+                        <input type="text" class="quantity-input" id="quantityInput" value="1" readonly>
+                        <button class="quantity-btn" id="increaseQuantity">+</button>
+                    </div>
+                    
+                    <div class="total-price" id="totalPrice">মোট: ৳ ${selectedMedicine.price}</div>
+                </div>
+                
+                <div class="payment-options">
+                    <h3 class="section-title">পেমেন্ট অপশন</h3>
+                    <div class="payment-option" data-method="bkash">
+                        <img src="${paymentInfo.bkash.logo}" alt="বিকাশ" class="payment-logo">
+                        <div class="payment-info">
+                            <div class="payment-number">${paymentInfo.bkash.number}</div>
+                            <div>বিকাশ পার্সোনাল</div>
+                        </div>
+                        <button class="copy-btn" data-number="${paymentInfo.bkash.number}">কপি</button>
+                    </div>
+                    
+                    <div class="payment-option" data-method="nagad">
+                        <img src="${paymentInfo.nagad.logo}" alt="নগদ" class="payment-logo">
+                        <div class="payment-info">
+                            <div class="payment-number">${paymentInfo.nagad.number}</div>
+                            <div>নগদ পার্সোনাল</div>
+                        </div>
+                        <button class="copy-btn" data-number="${paymentInfo.nagad.number}">কপি</button>
+                    </div>
+                    
+                    <div class="payment-option" data-method="rocket">
+                        <img src="${paymentInfo.rocket.logo}" alt="রকেট" class="payment-logo">
+                        <div class="payment-info">
+                            <div class="payment-number">${paymentInfo.rocket.number}</div>
+                            <div>রকেট পার্সোনাল</div>
+                        </div>
+                        <button class="copy-btn" data-number="${paymentInfo.rocket.number}">কপি</button>
+                    </div>
+                </div>
+                
+                <div class="payment-form" id="paymentForm" style="display: none;">
+                    <h3 class="section-title">পেমেন্ট তথ্য</h3>
+                    <div class="form-group">
+                        <label for="transactionId">ট্রানজেকশন আইডি</label>
+                        <input type="text" id="transactionId" placeholder="ট্রানজেকশন আইডি দিন">
+                    </div>
+                    <div class="form-group">
+                        <label for="senderNumber">প্রেরকের নাম্বার</label>
+                        <input type="text" id="senderNumber" placeholder="প্রেরকের নাম্বার দিন">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userName">আপনার নাম</label>
+                            <input type="text" id="userName" placeholder="আপনার নাম দিন">
+                        </div>
+                        <div class="form-group">
+                            <label for="userEmail">ইমেইল</label>
+                            <input type="email" id="userEmail" placeholder="আপনার ইমেইল দিন">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone">মোবাইল নাম্বার</label>
+                        <input type="text" id="userPhone" placeholder="আপনার মোবাইল নাম্বার দিন">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userDistrict">জেলা</label>
+                            <input type="text" id="userDistrict" placeholder="জেলা">
+                        </div>
+                        <div class="form-group">
+                            <label for="userUpazila">উপজেলা</label>
+                            <input type="text" id="userUpazila" placeholder="উপজেলা">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userPostOffice">পোস্ট অফিস</label>
+                            <input type="text" id="userPostOffice" placeholder="পোস্ট অফিস">
+                        </div>
+                        <div class="form-group">
+                            <label for="userPostCode">পোস্ট কোড</label>
+                            <input type="text" id="userPostCode" placeholder="পোস্ট কোড">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userVillage">গ্রাম</label>
+                        <input type="text" id="userVillage" placeholder="গ্রাম">
+                    </div>
+                    
+                    <button class="auth-button" id="confirmOrder">অর্ডার কনফার্ম করুন</button>
+                </div>
+            `;
+            
+            // Quantity controls
+            const decreaseBtn = document.getElementById('decreaseQuantity');
+            const increaseBtn = document.getElementById('increaseQuantity');
+            const quantityInput = document.getElementById('quantityInput');
+            const totalPrice = document.getElementById('totalPrice');
+            
+            decreaseBtn.addEventListener('click', () => {
+                if (cartQuantity > 1) {
+                    cartQuantity--;
+                    quantityInput.value = cartQuantity;
+                    updateTotalPrice();
+                }
+            });
+            
+            increaseBtn.addEventListener('click', () => {
+                cartQuantity++;
+                quantityInput.value = cartQuantity;
+                updateTotalPrice();
+            });
+            
+            function updateTotalPrice() {
+                const total = selectedMedicine.price * cartQuantity;
+                totalPrice.textContent = `মোট: ৳ ${total}`;
+            }
+            
+            // Payment option selection
+            const paymentOptions = document.querySelectorAll('.payment-option');
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    paymentOptions.forEach(opt => {
+                        opt.style.borderColor = '#ddd';
+                    });
+                    
+                    option.style.borderColor = '#4CAF50';
+                    selectedPaymentMethod = option.getAttribute('data-method');
+                    
+                    document.getElementById('paymentForm').style.display = 'block';
+                });
+            });
+            
+            // Copy number buttons
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const number = button.getAttribute('data-number');
+                    navigator.clipboard.writeText(number)
+                        .then(() => {
+                            alert('নাম্বার কপি করা হয়েছে: ' + number);
+                        })
+                        .catch(err => {
+                            console.error('Could not copy text: ', err);
+                        });
+                });
+            });
+            
+            // Confirm order
+            document.getElementById('confirmOrder').addEventListener('click', confirmOrder);
+            
+            showPage('paymentPage');
+        }
+        
+        // Confirm order
+        function confirmOrder() {
+            const transactionId = document.getElementById('transactionId').value;
+            const senderNumber = document.getElementById('senderNumber').value;
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            const userPhone = document.getElementById('userPhone').value;
+            const userDistrict = document.getElementById('userDistrict').value;
+            const userUpazila = document.getElementById('userUpazila').value;
+            const userPostOffice = document.getElementById('userPostOffice').value;
+            const userPostCode = document.getElementById('userPostCode').value;
+            const userVillage = document.getElementById('userVillage').value;
+            
+            if (!transactionId || !senderNumber || !userName || !userPhone) {
+                alert('দয়া করে সকল প্রয়োজনীয় তথ্য পূরণ করুন');
+                return;
+            }
+            
+            const orderData = {
+                userId: currentUser.uid,
+                medicineId: selectedMedicine.id,
+                medicineName: selectedMedicine.name,
+                quantity: cartQuantity,
+                totalPrice: selectedMedicine.price * cartQuantity,
+                paymentMethod: selectedPaymentMethod,
+                transactionId: transactionId,
+                senderNumber: senderNumber,
+                userName: userName,
+                userEmail: userEmail,
+                userPhone: userPhone,
+                userDistrict: userDistrict,
+                userUpazila: userUpazila,
+                userPostOffice: userPostOffice,
+                userPostCode: userPostCode,
+                userVillage: userVillage,
+                status: 'pending',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            db.collection('orders').add(orderData)
+                .then(() => {
+                    alert('ধন্যবাদ! আপনার অর্ডার কনফার্ম করা হয়েছে। দয়া করে ধৈর্য ধরুন, এডমিন কিছুক্ষণের মধ্যেই আপনার সাথে যোগাযোগ করবে।');
+                    showPage('homePage');
+                    cartQuantity = 1;
+                })
+                .catch(error => {
+                    alert('অর্ডার জমা দিতে সমস্যা হয়েছে: ' + error.message);
+                });
+        }
+        
+        // Load contact page
+        function loadContactPage() {
+            contactOptions.innerHTML = '';
+            
+            for (const key in contactInfo) {
+                const contact = contactInfo[key];
+                
+                const contactOption = document.createElement('div');
+                contactOption.className = 'contact-option';
+                
+                contactOption.innerHTML = `
+                    <img src="${contact.logo}" alt="${contact.name}" class="contact-logo">
+                    <div class="contact-info">
+                        <h3>${contact.name}</h3>
+                        <p>${contact.number || ''}</p>
+                    </div>
+                `;
+                
+                contactOption.addEventListener('click', () => {
+                    if (key === 'email') {
+                        window.location.href = contact.link;
+                    } else {
+                        window.open(contact.link, '_blank');
+                    }
+                });
+                
+                contactOptions.appendChild(contactOption);
+            }
+        }
+        
+        // Load about page
+        function loadAboutPage() {
+            db.collection('settings').doc('about').get()
+                .then(doc => {
+                    if (doc.exists) {
+                        aboutContent.innerHTML = doc.data().content || 'কোন তথ্য পাওয়া যায়নি';
+                    } else {
+                        aboutContent.innerHTML = 'কোন তথ্য পাওয়া যায়নি';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading about content:', error);
+                    aboutContent.innerHTML = 'কোন তথ্য পাওয়া যায়নি';
+                });
+        }
+        
+        // Load medicine advice page
+        function loadMedicineAdvicePage() {
+            db.collection('medicineAdvice').get()
+                .then(snapshot => {
+                    adviceContent.innerHTML = '';
+                    
+                    if (snapshot.empty) {
+                        adviceContent.innerHTML = '<p>কোন পরামর্শ পাওয়া যায়নি</p>';
+                        return;
+                    }
+                    
+                    snapshot.forEach(doc => {
+                        const advice = doc.data();
+                        
+                        const adviceItem = document.createElement('div');
+                        adviceItem.className = 'medicine-card';
+                        adviceItem.style.marginBottom = '15px';
+                        
+                        adviceItem.innerHTML = `
+                            <img src="${advice.imageUrl || 'https://via.placeholder.com/150'}" alt="${advice.title}" class="medicine-image">
+                            <div class="medicine-info">
+                                <div class="medicine-name">${advice.title}</div>
+                                <div class="medicine-details-description">${advice.description}</div>
+                            </div>
+                        `;
+                        
+                        adviceContent.appendChild(adviceItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading medicine advice:', error);
+                    adviceContent.innerHTML = '<p>পরামর্শ লোড করতে সমস্যা হয়েছে</p>';
+                });
+        }
+        
+        // Load profile page
+        function loadProfilePage() {
+            db.collection('users').doc(currentUser.uid).get()
+                .then(doc => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        
+                        profileContent.innerHTML = `
+                            <div class="profile-info">
+                                <div class="profile-header">
+                                    <img src="https://i.pravatar.cc/150" alt="Profile" class="profile-pic">
+                                    <div>
+                                        <div class="profile-name">${userData.name || 'নাম পাওয়া যায়নি'}</div>
+                                        <div class="profile-email">${userData.email || 'ইমেইল পাওয়া যায়নি'}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">মোবাইল নম্বর</div>
+                                    <div>${userData.phone || 'নম্বর পাওয়া যায়নি'}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">ইমেইল</div>
+                                    <div>${userData.email || 'ইমেইল পাওয়া যায়নি'}</div>
+                                </div>
+                                
+                                <button class="logout-btn" id="profileLogout">লগ আউট</button>
+                            </div>
+                        `;
+                        
+                        document.getElementById('profileLogout').addEventListener('click', handleLogout);
+                    } else {
+                        profileContent.innerHTML = '<p>ব্যবহারকারীর তথ্য পাওয়া যায়নি</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading profile:', error);
+                    profileContent.innerHTML = '<p>প্রোফাইল লোড করতে সমস্যা হয়েছে</p>';
+                });
+        }
+        
+        // Load notification page
+        function loadNotificationPage() {
+            db.collection('notifications')
+                .where('userId', 'in', [currentUser.uid, 'all'])
+                .orderBy('createdAt', 'desc')
+                .get()
+                .then(snapshot => {
+                    notificationContent.innerHTML = '';
+                    
+                    if (snapshot.empty) {
+                        notificationContent.innerHTML = '<p>কোন নোটিফিকেশন নেই</p>';
+                        return;
+                    }
+                    
+                    snapshot.forEach(doc => {
+                        const notification = doc.data();
+                        const date = notification.createdAt ? notification.createdAt.toDate() : new Date();
+                        
+                        const notificationItem = document.createElement('div');
+                        notificationItem.className = 'notification-item';
+                        
+                        notificationItem.innerHTML = `
+                            <div class="notification-title">${notification.title}</div>
+                            <div class="notification-message">${notification.message}</div>
+                            <div class="notification-date">${date.toLocaleDateString('bn-BD')}</div>
+                        `;
+                        
+                        notificationContent.appendChild(notificationItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                    notificationContent.innerHTML = '<p>নোটিফিকেশন লোড করতে সমস্যা হয়েছে</p>';
+                });
+        }
+        
+        // Load review page
+        function loadReviewPage() {
+            db.collection('reviews')
+                .orderBy('createdAt', 'desc')
+                .get()
+                .then(snapshot => {
+                    reviewContent.innerHTML = '';
+                    
+                    if (snapshot.empty) {
+                        reviewContent.innerHTML = '<p>কোন রিভিউ নেই</p>';
+                        return;
+                    }
+                    
+                    snapshot.forEach(doc => {
+                        const review = doc.data();
+                        const date = review.createdAt ? review.createdAt.toDate() : new Date();
+                        
+                        const reviewItem = document.createElement('div');
+                        reviewItem.className = 'review-item';
+                        
+                        reviewItem.innerHTML = `
+                            <div class="review-title">${review.userName || 'অজানা ব্যবহারকারী'}</div>
+                            <div class="review-message">${review.comment}</div>
+                            <div class="review-date">${date.toLocaleDateString('bn-BD')}</div>
+                        `;
+                        
+                        reviewContent.appendChild(reviewItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading reviews:', error);
+                    reviewContent.innerHTML = '<p>রিভিউ লোড করতে সমস্যা হয়েছে</p>';
+                });
+        }
+        
+        // Load chat page
+        function loadChatPage() {
+            chatMessages.innerHTML = '';
+            
+            // Load chat messages
+            db.collection('chats')
+                .orderBy('timestamp', 'asc')
+                .onSnapshot(snapshot => {
+                    chatMessages.innerHTML = '';
+                    
+                    snapshot.forEach(doc => {
+                        const message = doc.data();
+                        const messageElement = document.createElement('div');
+                        messageElement.className = `message ${message.userId === currentUser.uid ? 'sent' : 'received'}`;
+                        messageElement.textContent = message.text;
+                        
+                        chatMessages.appendChild(messageElement);
+                    });
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                });
+        }
+        
+        // Send chat message
+        function sendChatMessage() {
+            const messageText = chatInput.value.trim();
+            
+            if (!messageText) return;
+            
+            db.collection('chats').add({
+                text: messageText,
+                userId: currentUser.uid,
+                userName: currentUser.displayName || 'User',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            })
+            .then(() => {
+                chatInput.value = '';
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+            });
+        }
+        
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
